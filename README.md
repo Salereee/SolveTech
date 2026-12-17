@@ -15,7 +15,7 @@
 
 ## Sobre el proyecto
 
-Sitio de una sola página de **SolveTech**, agencia de diseño web en Tijuana. Presenta los servicios de la agencia, compara sus planes (desde $2,500 MXN, con hosting, dominio, SSL y SEO incluidos) y lleva al contacto por WhatsApp.
+Sitio de una sola página de **SolveTech**, agencia de diseño web en Tijuana. Presenta los servicios de la agencia, compara sus planes (desde $2,000 MXN, con hosting, dominio, SSL y SEO incluidos) y lleva al contacto por WhatsApp.
 
 Es un sitio estático, hecho con HTML, CSS y JavaScript, sin frameworks ni proceso de build.
 

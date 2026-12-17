@@ -45,9 +45,9 @@
   var fabBox = $('#floatingActions');
   var hero = $('#inicio');
   var footer = $('.footer');
-  var overHero = true, overFooter = false;
+  var overHero = true, overFooter = false, overPort = false;
   function syncFab() {
-    var show = !overHero && !overFooter;
+    var show = !overHero && !overFooter && !overPort;
     var was = fabBox.classList.contains('is-visible');
     fabBox.classList.toggle('is-visible', show);
     if (show && !was && hasGsap && !reduce) {
@@ -56,6 +56,7 @@
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) { overHero = e[0].isIntersecting; syncFab(); }, { threshold: 0.35 }).observe(hero);
+    new IntersectionObserver(function (e) { overPort = e[0].isIntersecting; syncFab(); }, { threshold: 0 }).observe($('#portafolio'));
     new IntersectionObserver(function (e) { overFooter = e[0].isIntersecting; syncFab(); }, { threshold: 0.05 }).observe(footer);
   } else { fabBox.classList.add('is-visible'); }
 
@@ -172,6 +173,10 @@
   var mm = gsap.matchMedia();
 
   /* Hero: el contenido se aleja al bajar; los resplandores hacen parallax (escritorio) */
+  mm.add('(max-width: 1023px)', function () {
+    gsap.to('.hero .hero-copy', { y: -40, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 30%', scrub: true } });
+    gsap.to('.hero-stage', { y: -50, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  });
   mm.add('(min-width: 1024px)', function () {
     gsap.to('.hero .hero-copy', { y: -70, opacity: 0.1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 20%', scrub: true } });
     gsap.to('.hero-stage', { y: -120, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
@@ -224,14 +229,14 @@
   var cards = $$('.service-card');
   var counter = $('[data-count]');
 
-  mm.add('(min-width: 1024px)', function () {
+  mm.add('(min-width: 0px)', function () {
     servicios.classList.add('is-pinned');
     gsap.set(cards, { opacity: 0, y: 70, scale: 0.96 });
     gsap.set(cards[0], { opacity: 1, y: 0, scale: 1 });
     var tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
       scrollTrigger: {
-        trigger: $('.services .pin-box'), start: 'top top', end: '+=' + Math.round(window.innerHeight * 2.2),
+        trigger: $('.services .pin-box'), start: 'top top', end: function () { return '+=' + Math.round(window.innerHeight * 2.2); },
         pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: function (self) { counter.textContent = '0' + (Math.min(2, Math.floor(self.progress * 3 * 0.999)) + 1); }
       }
@@ -249,25 +254,13 @@
     };
   });
 
-  mm.add('(max-width: 1023px)', function () {
-    /* Móvil: el texto sube y la tarjeta se descubre con clip-path, ligado al scroll */
-    cards.forEach(function (c) {
-      gsap.fromTo(c, { opacity: 0.2, y: 40, clipPath: 'inset(0 0 38% 0 round 22px)' }, {
-        opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0 round 22px)', ease: 'none',
-        scrollTrigger: { trigger: c, start: 'top 92%', end: 'top 55%', scrub: true }
-      });
-    });
-    return function () { gsap.set(cards, { clearProps: 'all' }); };
-  });
-
   /* ---------- Portafolio ---------- */
   var port = $('.portfolio');
   var track = $('.portfolio-track');
-  var works = $$('.work');
   var pcount = $('[data-pcount]');
   var pbar = $('.portfolio-progress .bar span');
 
-  mm.add('(min-width: 1024px)', function () {
+  mm.add('(min-width: 0px)', function () {
     port.classList.add('is-pinned');
     var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
     gsap.to(track, {
@@ -286,21 +279,6 @@
       port.classList.remove('is-pinned');
       gsap.set(track, { clearProps: 'all' });
     };
-  });
-
-  mm.add('(max-width: 1023px)', function () {
-    gsap.set(works, { opacity: 0, y: 50 });
-    ScrollTrigger.batch(works, {
-      start: 'top 90%', once: true,
-      onEnter: function (els) { gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12 }); }
-    });
-    works.forEach(function (w) {
-      gsap.fromTo($('img', w), { scale: 1.12 }, {
-        scale: 1, ease: 'none',
-        scrollTrigger: { trigger: w, start: 'top bottom', end: 'bottom 40%', scrub: true }
-      });
-    });
-    return function () { gsap.set(works, { clearProps: 'all' }); gsap.set($$('img', track), { clearProps: 'all' }); };
   });
 
   /* Recalcular cuando cargan fuentes e imágenes */
